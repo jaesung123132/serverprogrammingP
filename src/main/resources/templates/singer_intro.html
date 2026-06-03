@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Singer_Intro</title>
+  <link rel="stylesheet" href="/css/searchbar.css">
+  <link rel="stylesheet" href="/css/intro.css">
+  <script src="/js/intro.js" defer></script>
+</head>
+
+<body>
+<div class="homepage">
+  <div th:replace="~{partials/searchbar :: searchbar}"></div>
+
+  <div class="pf" th:style="'background-image: url(' + ${profileImage} + ')'">
+    <img id="profileImg" th:classappend="${isMe} ? 'clickable' : ''" th:src="${profileImage}">
+
+    <input th:if="${isMe}" type="file" id="profileUpload" accept="image/*" style="display:none;">
+
+    <div class="_name">
+      <p th:text="${profileName}"></p>
+    </div>
+
+    <div class="_button">
+      <th:block th:if="${!isMe}">
+        <th:block th:switch="${relationStatus}">
+          <button th:case="'FRIEND'"
+                  class="subscribe action-btn"
+                  data-action="delete"
+                  th:attr="data-target-id=${targetUserId}">친구끊기</button>
+
+          <button th:case="'PENDING_SENT'"
+                  class="action-btn"
+                  data-action="delete"
+                  th:attr="data-target-id=${targetUserId}"
+                  style="color:orange; border-color:orange;">신청취소</button>
+
+          <th:block th:case="'PENDING_RECEIVED'">
+            <button class="action-btn"
+                    data-action="accept"
+                    th:attr="data-target-id=${targetUserId}"
+                    style="color:green; border-color:green; margin-right:5px;">수락</button>
+            <button class="action-btn"
+                    data-action="delete"
+                    th:attr="data-target-id=${targetUserId}">거절</button>
+          </th:block>
+
+          <button th:case="*"
+                  class="action-btn"
+                  data-action="request"
+                  th:attr="data-target-id=${targetUserId}">친구신청</button>
+        </th:block>
+      </th:block>
+    </div>
+  </div>
+
+  <div class="popular_song">
+    <div class="playlist-line">
+      <h3>내가 등록한 플레이리스트</h3>
+      <a th:if="${isMe}" href="/upload">플레이리스트 등록</a>
+    </div>
+    <ul>
+      <li th:if="${#lists.isEmpty(playlists)}">등록된 플레이리스트가 없습니다.</li>
+      <li th:each="p : ${playlists}">
+        <div class="song_name">
+          <div class="musicprofile"
+               th:attr="data-list-id=${p.listId},data-video-id=${p.videoId}">
+            <img th:src="'https://img.youtube.com/vi/' + ${p.videoId} + '/0.jpg'">
+            <div class="play-icon"></div>
+          </div>
+          <span th:text="${p.title}"></span>
+        </div>
+        <div class="singer_name" th:text="${profileName}"></div>
+        <div class="view_count" th:text="${#temporals.format(p.createdAt, 'yyyy-MM-dd')}"></div>
+        <div class="song_maker" th:text="${profileName}"></div>
+      </li>
+    </ul>
+  </div>
+</div>
+</body>
+
+</html>
